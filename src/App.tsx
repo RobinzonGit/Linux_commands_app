@@ -13,6 +13,7 @@ import {
   Tooltip,
   useMediaQuery,
   useTheme as useMuiTheme,
+  Avatar,
 } from '@mui/material';
 import {
   Terminal as TerminalIcon,
@@ -20,12 +21,14 @@ import {
   Refresh as RefreshIcon,
   Keyboard as KeyboardIcon,
   Search as SearchIcon,
+  AutoAwesome as AutoAwesomeIcon,
 } from '@mui/icons-material';
 import { theme } from './theme';
 import SearchBar from './components/SearchBar';
 import CategoryFilter from './components/CategoryFilter';
 import CommandList from './components/CommandList';
 import { commands } from './data/commands';
+import './App.css';
 
 function App() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -34,7 +37,6 @@ function App() {
   const muiTheme = useMuiTheme();
   const isMobile = useMediaQuery(muiTheme.breakpoints.down('sm'));
 
-  // Сохраняем состояние в localStorage
   useEffect(() => {
     const savedCategory = localStorage.getItem('selectedCategory');
     if (savedCategory) setSelectedCategory(savedCategory);
@@ -44,35 +46,23 @@ function App() {
     localStorage.setItem('selectedCategory', selectedCategory);
   }, [selectedCategory]);
 
-  // Автоматическое определение режима поиска по языку ввода
   const detectSearchMode = (query: string): 'description' | 'name' => {
     if (!query.trim()) return 'description';
-    
-    // Проверяем наличие кириллицы
     const hasCyrillic = /[а-яА-ЯЁё]/.test(query);
-    
-    // Если есть кириллица - ищем по описанию, иначе по имени
     return hasCyrillic ? 'description' : 'name';
   };
 
   const filteredCommands = useMemo(() => {
     let result = commands;
-
-    // Фильтрация по категории
     if (selectedCategory !== 'Все') {
       result = result.filter(cmd => cmd.category === selectedCategory);
     }
-
-    // Поиск
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase().trim();
-      
-      // Определяем режим поиска
       let mode = searchMode;
       if (mode === 'auto') {
         mode = detectSearchMode(query);
       }
-      
       result = result.filter(cmd => {
         if (mode === 'name') {
           return cmd.name.toLowerCase().includes(query);
@@ -82,7 +72,6 @@ function App() {
         }
       });
     }
-
     return result;
   }, [searchQuery, selectedCategory, searchMode]);
 
@@ -96,30 +85,51 @@ function App() {
     setSelectedCategory('Все');
   };
 
-  // Определяем текущий режим для отображения
   const currentMode = searchMode === 'auto' ? detectSearchMode(searchQuery) : searchMode;
   const modeLabel = currentMode === 'name' ? 'поиск по имени' : 'поиск по описанию';
 
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-        <AppBar position="sticky" elevation={0} sx={{ bgcolor: 'background.paper' }}>
-          <Toolbar sx={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <TerminalIcon sx={{ color: 'primary.main', fontSize: 32 }} />
-              <Typography variant="h6" component="div" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                Linux Commands
-              </Typography>
-              <Chip
-                label="v1.0"
-                size="small"
-                sx={{ ml: 1, bgcolor: 'primary.main', color: 'white', fontWeight: 500 }}
-              />
+      <div className="gradient-bg" />
+      
+      <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', position: 'relative' }}>
+        <AppBar position="sticky" elevation={0}>
+          <Toolbar sx={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 1, py: 1 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+              <Avatar
+                sx={{
+                  background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+                  width: 40,
+                  height: 40,
+                  boxShadow: '0 4px 16px rgba(99, 102, 241, 0.3)',
+                }}
+              >
+                <TerminalIcon />
+              </Avatar>
+              <Box>
+                <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: '-0.02em' }}>
+                  <span className="gradient-text">Linux</span> Commands
+                </Typography>
+                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', marginTop: '-2px' }}>
+                  Быстрый поиск • {commands.length} команд
+                </Typography>
+              </Box>
             </Box>
+            
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               <Tooltip title="Сбросить фильтры">
-                <IconButton onClick={handleReset} size="small">
+                <IconButton 
+                  onClick={handleReset} 
+                  size="small"
+                  sx={{
+                    transition: 'all 0.3s ease',
+                    '&:hover': {
+                      transform: 'rotate(90deg)',
+                      color: '#6366f1',
+                    },
+                  }}
+                >
                   <RefreshIcon />
                 </IconButton>
               </Tooltip>
@@ -129,6 +139,13 @@ function App() {
                   href="#"
                   target="_blank"
                   size="small"
+                  sx={{
+                    transition: 'all 0.3s ease',
+                    '&:hover': {
+                      transform: 'scale(1.1)',
+                      color: '#6366f1',
+                    },
+                  }}
                 >
                   <GitHubIcon />
                 </IconButton>
@@ -137,19 +154,27 @@ function App() {
           </Toolbar>
         </AppBar>
 
-        <Container maxWidth="lg" sx={{ py: 3, flex: 1 }}>
+        <Container maxWidth="lg" sx={{ py: 4, flex: 1 }}>
           <Paper
             elevation={0}
             sx={{
-              p: 3,
+              p: { xs: 2, sm: 3, md: 4 },
               mb: 3,
-              bgcolor: 'background.paper',
-              borderRadius: 3,
-              border: '1px solid',
-              borderColor: 'divider',
+              background: 'linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,255,255,0.98))',
+              backdropFilter: 'blur(20px)',
+              borderRadius: 4,
+              border: '1px solid rgba(99, 102, 241, 0.08)',
+              boxShadow: '0 20px 60px rgba(99, 102, 241, 0.06)',
             }}
           >
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+                <AutoAwesomeIcon sx={{ color: '#6366f1', fontSize: 20 }} />
+                <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+                  {searchQuery ? `Найдено ${filteredCommands.length} команд` : 'Введите запрос для поиска'}
+                </Typography>
+              </Box>
+              
               <SearchBar
                 searchQuery={searchQuery}
                 setSearchQuery={setSearchQuery}
@@ -157,6 +182,7 @@ function App() {
                 setSearchMode={setSearchMode}
                 isMobile={isMobile}
               />
+              
               <CategoryFilter
                 categories={categories}
                 selectedCategory={selectedCategory}
@@ -165,37 +191,49 @@ function App() {
               />
             </Box>
 
-            <Box sx={{ mt: 2, display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-              <Typography variant="body2" color="text.secondary">
-                Найдено команд: <strong>{filteredCommands.length}</strong> из {commands.length}
-              </Typography>
-              {searchQuery && (
-                <>
+            {(searchQuery || selectedCategory !== 'Все') && (
+              <Box sx={{ mt: 2, display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+                <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+                  Результаты: <strong>{filteredCommands.length}</strong>
+                </Typography>
+                {searchQuery && (
                   <Chip
-                    label={`Поиск: "${searchQuery}"`}
+                    label={`"${searchQuery}"`}
                     onDelete={() => setSearchQuery('')}
                     size="small"
                     variant="outlined"
+                    sx={{ 
+                      borderColor: 'rgba(99, 102, 241, 0.2)',
+                      '&:hover': { borderColor: '#6366f1' },
+                    }}
                   />
+                )}
+                {searchQuery && (
                   <Chip
                     label={modeLabel}
                     size="small"
-                    color="info"
-                    variant="outlined"
-                    icon={<SearchIcon />}
+                    icon={<SearchIcon sx={{ fontSize: 14 }} />}
+                    sx={{
+                      background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+                      color: 'white',
+                      fontWeight: 500,
+                    }}
                   />
-                </>
-              )}
-              {selectedCategory !== 'Все' && (
-                <Chip
-                  label={`Категория: ${selectedCategory}`}
-                  onDelete={() => setSelectedCategory('Все')}
-                  size="small"
-                  variant="outlined"
-                  color="primary"
-                />
-              )}
-            </Box>
+                )}
+                {selectedCategory !== 'Все' && (
+                  <Chip
+                    label={`Категория: ${selectedCategory}`}
+                    onDelete={() => setSelectedCategory('Все')}
+                    size="small"
+                    variant="outlined"
+                    sx={{ 
+                      borderColor: 'rgba(99, 102, 241, 0.2)',
+                      '&:hover': { borderColor: '#6366f1' },
+                    }}
+                  />
+                )}
+              </Box>
+            )}
           </Paper>
 
           <CommandList
@@ -206,19 +244,22 @@ function App() {
 
         <Box
           component="footer"
+          className="footer-gradient"
           sx={{
-            py: 2,
+            py: 3,
             px: 3,
             mt: 'auto',
-            bgcolor: 'background.paper',
-            borderTop: '1px solid',
-            borderColor: 'divider',
+            borderTop: '1px solid rgba(99, 102, 241, 0.06)',
             textAlign: 'center',
           }}
         >
-          <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
-            <KeyboardIcon fontSize="small" />
-            Быстрый поиск команд Linux • Автоопределение языка ввода
+          <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1, flexWrap: 'wrap' }}>
+            <KeyboardIcon fontSize="small" sx={{ color: '#6366f1' }} />
+            Быстрый поиск команд Linux
+            <Box component="span" sx={{ width: 4, height: 4, borderRadius: '50%', bgcolor: '#6366f1', display: 'inline-block' }} />
+            Автоопределение языка ввода
+            <Box component="span" sx={{ width: 4, height: 4, borderRadius: '50%', bgcolor: '#6366f1', display: 'inline-block' }} />
+            <span className="gradient-text">v1.0</span>
           </Typography>
         </Box>
       </Box>

@@ -9,10 +9,12 @@ import {
   Collapse,
   Tooltip,
   useTheme,
+  Stack,
 } from '@mui/material';
 import {
   ContentCopy as CopyIcon,
   ExpandMore as ExpandMoreIcon,
+  CheckCircle as CheckCircleIcon,
 } from '@mui/icons-material';
 import { Command } from '../types';
 
@@ -40,13 +42,12 @@ const CommandCard: React.FC<CommandCardProps> = ({ command, searchQuery }) => {
     setExpanded(!expanded);
   };
 
-  // Подсветка совпадений
   const highlightText = (text: string, query: string) => {
     if (!query.trim()) return text;
     const parts = text.split(new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'));
     return parts.map((part, index) =>
       part.toLowerCase() === query.toLowerCase() ? (
-        <span key={index} style={{ backgroundColor: theme.palette.warning.light, fontWeight: 'bold' }}>
+        <span key={index} className="highlight">
           {part}
         </span>
       ) : (
@@ -58,29 +59,20 @@ const CommandCard: React.FC<CommandCardProps> = ({ command, searchQuery }) => {
   const hasAdditionalInfo = command.example || command.syntax || (command.aliases && command.aliases.length > 0);
 
   return (
-    <Card
-      sx={{
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        transition: 'all 0.2s ease',
-        '&:hover': {
-          transform: 'translateY(-4px)',
-          boxShadow: theme.shadows[8],
-        },
-      }}
-    >
-      <CardContent sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-        <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', mb: 1 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+    <Card className="command-card" sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+      <CardContent sx={{ flex: 1, display: 'flex', flexDirection: 'column', p: 2.5 }}>
+        <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', mb: 1.5 }}>
+          <Stack spacing={0.5} sx={{ flex: 1, minWidth: 0 }}>
             <Typography
               variant="h6"
               component="div"
               sx={{
-                fontFamily: 'monospace',
-                fontWeight: 600,
-                fontSize: '1rem',
+                fontFamily: '"JetBrains Mono", "Fira Code", monospace',
+                fontWeight: 700,
+                fontSize: { xs: '0.95rem', sm: '1.05rem' },
                 wordBreak: 'break-word',
+                letterSpacing: '-0.01em',
+                color: '#0f172a',
               }}
             >
               {highlightText(command.name, searchQuery)}
@@ -89,49 +81,63 @@ const CommandCard: React.FC<CommandCardProps> = ({ command, searchQuery }) => {
               label={command.category}
               size="small"
               sx={{
-                bgcolor: 'primary.main',
-                color: 'white',
-                fontWeight: 500,
-                fontSize: '0.6rem',
+                alignSelf: 'flex-start',
                 height: 20,
+                fontSize: '0.6rem',
+                fontWeight: 600,
+                background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1))',
+                color: '#6366f1',
+                border: '1px solid rgba(99, 102, 241, 0.1)',
               }}
             />
-          </Box>
-          <Tooltip title={copied ? 'Скопировано!' : 'Скопировать команду'}>
+          </Stack>
+          
+          <Tooltip title={copied ? 'Скопировано!' : 'Скопировать команду'} placement="top">
             <IconButton
               size="small"
               onClick={handleCopy}
               sx={{
-                color: copied ? 'success.main' : 'action.active',
                 flexShrink: 0,
+                ml: 1,
+                transition: 'all 0.3s ease',
+                color: copied ? '#22c55e' : '#94a3b8',
+                '&:hover': {
+                  color: copied ? '#16a34a' : '#6366f1',
+                  transform: 'scale(1.1)',
+                },
               }}
             >
-              <CopyIcon fontSize="small" />
+              {copied ? <CheckCircleIcon fontSize="small" /> : <CopyIcon fontSize="small" />}
             </IconButton>
           </Tooltip>
         </Box>
 
         <Typography
           variant="body2"
-          color="text.secondary"
           sx={{
             flex: 1,
-            mb: 1,
-            lineHeight: 1.6,
+            mb: 1.5,
+            lineHeight: 1.7,
+            color: '#334155',
+            fontSize: '0.875rem',
           }}
         >
           {highlightText(command.description, searchQuery)}
         </Typography>
 
         {hasAdditionalInfo && (
-          <Box sx={{ mt: 'auto', pt: 1 }}>
+          <Box sx={{ mt: 'auto', pt: 0.5, display: 'flex', justifyContent: 'flex-end' }}>
             <Tooltip title={expanded ? 'Скрыть подробности' : 'Показать подробности'}>
               <IconButton
                 size="small"
                 onClick={handleExpand}
                 sx={{
+                  transition: 'all 0.3s ease',
                   transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)',
-                  transition: 'transform 0.3s ease',
+                  color: '#94a3b8',
+                  '&:hover': {
+                    color: '#6366f1',
+                  },
                 }}
               >
                 <ExpandMoreIcon />
@@ -141,20 +147,56 @@ const CommandCard: React.FC<CommandCardProps> = ({ command, searchQuery }) => {
         )}
 
         <Collapse in={expanded} timeout="auto" unmountOnExit>
-          <Box sx={{ mt: 1, pt: 1, borderTop: '1px solid', borderColor: 'divider' }}>
+          <Box sx={{ 
+            mt: 1.5, 
+            pt: 1.5, 
+            borderTop: '1px solid',
+            borderColor: 'rgba(99, 102, 241, 0.08)',
+          }}>
             {command.syntax && (
-              <Typography variant="caption" display="block" sx={{ mb: 0.5 }}>
-                <strong>Синтаксис:</strong> {command.syntax}
+              <Typography variant="caption" display="block" sx={{ mb: 1, color: '#475569' }}>
+                <strong style={{ color: '#0f172a' }}>Синтаксис:</strong>{' '}
+                <span style={{ 
+                  fontFamily: 'monospace', 
+                  background: 'rgba(99, 102, 241, 0.06)',
+                  padding: '2px 8px',
+                  borderRadius: 4,
+                  fontSize: '0.75rem',
+                }}>
+                  {command.syntax}
+                </span>
               </Typography>
             )}
             {command.example && (
-              <Typography variant="caption" display="block" sx={{ mb: 0.5 }}>
-                <strong>Пример:</strong> {command.example}
+              <Typography variant="caption" display="block" sx={{ mb: 1, color: '#475569' }}>
+                <strong style={{ color: '#0f172a' }}>Пример:</strong>{' '}
+                <span style={{ 
+                  background: 'rgba(34, 197, 94, 0.08)',
+                  padding: '2px 8px',
+                  borderRadius: 4,
+                  fontSize: '0.75rem',
+                }}>
+                  {command.example}
+                </span>
               </Typography>
             )}
             {command.aliases && command.aliases.length > 0 && (
-              <Typography variant="caption" display="block">
-                <strong>Алиасы:</strong> {command.aliases.join(', ')}
+              <Typography variant="caption" display="block" sx={{ color: '#475569' }}>
+                <strong style={{ color: '#0f172a' }}>Алиасы:</strong>{' '}
+                {command.aliases.map((alias, index) => (
+                  <span key={alias}>
+                    <span style={{ 
+                      background: 'rgba(99, 102, 241, 0.06)',
+                      padding: '1px 8px',
+                      borderRadius: 4,
+                      fontSize: '0.7rem',
+                      fontFamily: 'monospace',
+                    }}>
+                      {alias}
+                    </span>
+                    {index < command.aliases!.length - 1 && ' '}
+                  </span>
+                ))}
               </Typography>
             )}
           </Box>
