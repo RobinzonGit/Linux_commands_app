@@ -10,11 +10,19 @@ import {
   Tooltip,
   useTheme,
   Stack,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableRow,
 } from '@mui/material';
 import {
   ContentCopy as CopyIcon,
   ExpandMore as ExpandMoreIcon,
   CheckCircle as CheckCircleIcon,
+  Flag as FlagIcon,
+  Lightbulb as LightbulbIcon,
 } from '@mui/icons-material';
 import { Command } from '../types';
 
@@ -56,7 +64,7 @@ const CommandCard: React.FC<CommandCardProps> = ({ command, searchQuery }) => {
     );
   };
 
-  const hasAdditionalInfo = command.example || command.syntax || (command.aliases && command.aliases.length > 0);
+  const hasAdditionalInfo = command.example || command.syntax || command.flags?.length || command.tips?.length;
 
   return (
     <Card className="command-card" sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
@@ -125,6 +133,24 @@ const CommandCard: React.FC<CommandCardProps> = ({ command, searchQuery }) => {
           {highlightText(command.description, searchQuery)}
         </Typography>
 
+        {command.syntax && (
+          <Typography
+            variant="caption"
+            sx={{
+              display: 'block',
+              mb: 1,
+              color: '#475569',
+              fontFamily: 'monospace',
+              background: 'rgba(99, 102, 241, 0.04)',
+              padding: '4px 10px',
+              borderRadius: 1,
+              fontSize: '0.7rem',
+            }}
+          >
+            <strong style={{ color: '#0f172a' }}>Синтаксис:</strong> {command.syntax}
+          </Typography>
+        )}
+
         {hasAdditionalInfo && (
           <Box sx={{ mt: 'auto', pt: 0.5, display: 'flex', justifyContent: 'flex-end' }}>
             <Tooltip title={expanded ? 'Скрыть подробности' : 'Показать подробности'}>
@@ -153,51 +179,108 @@ const CommandCard: React.FC<CommandCardProps> = ({ command, searchQuery }) => {
             borderTop: '1px solid',
             borderColor: 'rgba(99, 102, 241, 0.08)',
           }}>
-            {command.syntax && (
-              <Typography variant="caption" display="block" sx={{ mb: 1, color: '#475569' }}>
-                <strong style={{ color: '#0f172a' }}>Синтаксис:</strong>{' '}
-                <span style={{ 
-                  fontFamily: 'monospace', 
-                  background: 'rgba(99, 102, 241, 0.06)',
-                  padding: '2px 8px',
-                  borderRadius: 4,
-                  fontSize: '0.75rem',
-                }}>
-                  {command.syntax}
-                </span>
-              </Typography>
+            {/* Флаги */}
+            {command.flags && command.flags.length > 0 && (
+              <Box sx={{ mb: 1.5 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}>
+                  <FlagIcon sx={{ fontSize: 14, color: '#6366f1' }} />
+                  <Typography variant="caption" sx={{ fontWeight: 600, color: '#0f172a' }}>
+                    Флаги:
+                  </Typography>
+                </Box>
+                <TableContainer component={Paper} sx={{ boxShadow: 'none', border: '1px solid rgba(99, 102, 241, 0.06)' }}>
+                  <Table size="small">
+                    <TableBody>
+                      {command.flags.map((flag, index) => (
+                        <TableRow key={index} sx={{ '&:last-child td': { border: 0 } }}>
+                          <TableCell sx={{ 
+                            fontFamily: 'monospace', 
+                            fontWeight: 600,
+                            color: '#6366f1',
+                            width: 'auto',
+                            whiteSpace: 'nowrap',
+                            py: 0.5,
+                            px: 1,
+                          }}>
+                            {flag.flag}
+                          </TableCell>
+                          <TableCell sx={{ 
+                            color: '#475569', 
+                            fontSize: '0.7rem',
+                            py: 0.5,
+                            px: 1,
+                          }}>
+                            {flag.description}
+                            {flag.example && (
+                              <span style={{ 
+                                display: 'block', 
+                                color: '#94a3b8',
+                                fontFamily: 'monospace',
+                                fontSize: '0.6rem',
+                                marginTop: 2,
+                              }}>
+                                {flag.example}
+                              </span>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+              </Box>
             )}
+
+            {/* Пример использования */}
             {command.example && (
-              <Typography variant="caption" display="block" sx={{ mb: 1, color: '#475569' }}>
-                <strong style={{ color: '#0f172a' }}>Пример:</strong>{' '}
-                <span style={{ 
-                  background: 'rgba(34, 197, 94, 0.08)',
-                  padding: '2px 8px',
-                  borderRadius: 4,
-                  fontSize: '0.75rem',
-                }}>
+              <Box sx={{ mb: 1 }}>
+                <Typography variant="caption" sx={{ fontWeight: 600, color: '#0f172a' }}>
+                  Пример:
+                </Typography>
+                <Typography
+                  variant="caption"
+                  sx={{
+                    display: 'block',
+                    fontFamily: 'monospace',
+                    background: 'rgba(34, 197, 94, 0.08)',
+                    padding: '4px 10px',
+                    borderRadius: 1,
+                    color: '#065f46',
+                    fontSize: '0.7rem',
+                    mt: 0.5,
+                  }}
+                >
                   {command.example}
-                </span>
-              </Typography>
+                </Typography>
+              </Box>
             )}
-            {command.aliases && command.aliases.length > 0 && (
-              <Typography variant="caption" display="block" sx={{ color: '#475569' }}>
-                <strong style={{ color: '#0f172a' }}>Алиасы:</strong>{' '}
-                {command.aliases.map((alias, index) => (
-                  <span key={alias}>
-                    <span style={{ 
-                      background: 'rgba(99, 102, 241, 0.06)',
-                      padding: '1px 8px',
-                      borderRadius: 4,
-                      fontSize: '0.7rem',
-                      fontFamily: 'monospace',
-                    }}>
-                      {alias}
-                    </span>
-                    {index < command.aliases!.length - 1 && ' '}
-                  </span>
-                ))}
-              </Typography>
+
+            {/* Советы */}
+            {command.tips && command.tips.length > 0 && (
+              <Box>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}>
+                  <LightbulbIcon sx={{ fontSize: 14, color: '#f59e0b' }} />
+                  <Typography variant="caption" sx={{ fontWeight: 600, color: '#0f172a' }}>
+                    Советы:
+                  </Typography>
+                </Box>
+                <ul style={{ margin: 0, paddingLeft: 16 }}>
+                  {command.tips.map((tip, index) => (
+                    <li key={index}>
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          color: '#475569',
+                          fontSize: '0.65rem',
+                          fontFamily: 'monospace',
+                        }}
+                      >
+                        {tip}
+                      </Typography>
+                    </li>
+                  ))}
+                </ul>
+              </Box>
             )}
           </Box>
         </Collapse>

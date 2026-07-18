@@ -1,3 +1,9 @@
+export interface Flag {
+  flag: string;
+  description: string;
+  example?: string;
+}
+
 export interface Command {
   id: string;
   name: string;
@@ -6,6 +12,9 @@ export interface Command {
   example?: string;
   syntax?: string;
   aliases?: string[];
+  flags?: Flag[];
+  usage?: string;
+  tips?: string[];
 }
 
 export type Category = {
