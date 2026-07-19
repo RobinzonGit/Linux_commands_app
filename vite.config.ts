@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
-  base: '/linux-commands-app/',
+ base: '/Linux_commands_app/',
   // Например, если репозиторий называется linux-commands-app:
   // base: '/linux-commands-app/',
 })
