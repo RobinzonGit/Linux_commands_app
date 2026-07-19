@@ -1,5 +1,5 @@
-# Создайте .gitignore
-cat > .gitignore << EOF
+# Создайте файл .gitignore
+cat > .gitignore << 'EOF'
 # Зависимости
 node_modules/
 .pnpm-store/
@@ -20,6 +20,7 @@ yarn-error.log*
 .cache/
 *.cache
 .vite/
+.vscode/
 
 # Системные файлы
 .DS_Store
